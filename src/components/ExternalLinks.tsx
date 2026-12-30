@@ -13,61 +13,38 @@ interface LinkPreview {
     title: string;
 }
 
-const extractDomain = (url: string): string => {
+const getHostname = (url: string): string | null => {
     try {
-        // Ensure URL has protocol for URL constructor
         const urlWithProtocol = url.startsWith('http://') || url.startsWith('https://') 
             ? url 
             : `https://${url}`;
-        const parsedUrl = new URL(urlWithProtocol);
-        return parsedUrl.hostname.replace(/^www\./, '');
-    } catch (error) {
-        // Fallback: try to extract domain manually
+        return new URL(urlWithProtocol).hostname.replace(/^www\./, '');
+    } catch {
         const match = url.match(/https?:\/\/(?:www\.)?([^\/]+)/);
-        if (match) {
-            return match[1].replace(/^www\./, '');
-        }
-        return 'external-link.com';
+        return match ? match[1].replace(/^www\./, '') : null;
     }
 };
 
-const getFaviconUrl = (url: string): string => {
-    try {
-        const domain = extractDomain(url);
-        return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
-    } catch (error) {
-        return '/default-favicon.png';
+const getLinkTitle = (hostname: string | null): string => {
+    if (hostname === null) return 'External Link';
+    const parts = hostname.split('.');
+    if (parts.length >= 2) {
+        return parts[parts.length - 2].charAt(0).toUpperCase() + 
+               parts[parts.length - 2].slice(1);
     }
+    return hostname;
 };
 
-const getLinkTitle = (url: string): string => {
-    try {
-        // Ensure URL has protocol for URL constructor
-        const urlWithProtocol = url.startsWith('http://') || url.startsWith('https://') 
-            ? url 
-            : `https://${url}`;
-        const parsedUrl = new URL(urlWithProtocol);
-        const hostname = parsedUrl.hostname.replace(/^www\./, '');
-        const parts = hostname.split('.');
-        if (parts.length >= 2) {
-            return parts[parts.length - 2].charAt(0).toUpperCase() + 
-                   parts[parts.length - 2].slice(1);
-        }
-        return hostname;
-    } catch (error) {
-        // Fallback: try to extract domain manually
-        const match = url.match(/https?:\/\/(?:www\.)?([^\/]+)/);
-        if (match) {
-            const hostname = match[1].replace(/^www\./, '');
-            const parts = hostname.split('.');
-            if (parts.length >= 2) {
-                return parts[parts.length - 2].charAt(0).toUpperCase() + 
-                       parts[parts.length - 2].slice(1);
-            }
-            return hostname;
-        }
-        return 'External Link';
-    }
+const toLinkPreview = (url: string): LinkPreview => {
+    const hostname = getHostname(url);
+    const domain = hostname ?? 'external-link.com';
+
+    return {
+        url,
+        domain,
+        favicon: `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
+        title: getLinkTitle(hostname),
+    };
 };
 
 const PreviewCard = styled(Card)(({ theme }) => ({
@@ -101,34 +78,11 @@ const FaviconContainer = styled(Box)(({ theme }) => ({
 }));
 
 const ExternalLinks = ({ externalLinks }: ExternalLinksProps) => {
-    const links = externalLinks?.filter(Boolean);
+    const linkPreviews = (externalLinks ?? [])
+        .filter((link): link is string => Boolean(link))
+        .map(toLinkPreview);
 
-    // Compute previews synchronously to avoid hydration mismatch
-    // Ensure consistent results on both server and client
-    const linkPreviews: LinkPreview[] = React.useMemo(() => {
-        if (!links || links.length === 0) return [];
-        return links.map((link) => {
-            if (!link) return null;
-            try {
-                return {
-                    url: link,
-                    domain: extractDomain(link),
-                    favicon: getFaviconUrl(link),
-                    title: getLinkTitle(link),
-                };
-            } catch (error) {
-                // Fallback for any parsing errors
-                return {
-                    url: link,
-                    domain: 'external-link.com',
-                    favicon: '/default-favicon.png',
-                    title: 'External Link',
-                };
-            }
-        }).filter((preview): preview is LinkPreview => preview !== null);
-    }, [links]);
-
-    if (!links || links.length === 0 || linkPreviews.length === 0) return null;
+    if (linkPreviews.length === 0) return null;
 
     return (
         <Box sx={{ 
@@ -180,7 +134,6 @@ const ExternalLinks = ({ externalLinks }: ExternalLinksProps) => {
                                         objectFit: 'contain',
                                     }}
                                     onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-                                        // Fallback to a default icon if favicon fails to load
                                         e.currentTarget.style.display = 'none';
                                     }}
                                 />

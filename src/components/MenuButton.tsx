@@ -15,6 +15,7 @@ import CollectionsIcon from '@mui/icons-material/Collections';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PeopleIcon from '@mui/icons-material/People';
+import type { ViewMode } from '@/util/viewMode';
 
 const StyledIconButton = styled(IconButton)(({ theme }) => ({
     width: 40,
@@ -66,8 +67,6 @@ const Counter = styled('span')(({ theme }) => ({
     minWidth: '24px',
     textAlign: 'center',
 }));
-
-type ViewMode = 'collection' | 'wishlist' | 'completed' | 'friends';
 
 type MenuButtonProps = {
     viewMode: ViewMode;
@@ -147,7 +146,7 @@ const MenuButton: React.FC<MenuButtonProps> = ({
                 open={open}
                 onClose={handleClose}
                 ModalProps={{
-                    keepMounted: true, // Better mobile performance
+                    keepMounted: true,
                 }}
             >
                 <List sx={{ paddingTop: 2 }}>

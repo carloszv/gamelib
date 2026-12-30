@@ -45,18 +45,15 @@ const StyledIconButton = styled(IconButton)(({ theme }) => ({
     },
 }));
 
-const SearchBar: React.FC<{ onSearch?: (query: string) => void }> = ({ onSearch }) => {
+const SearchBar: React.FC = () => {
     const { searchQuery, setSearchQuery } = useSearch();
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const query = event.target.value;
-        setSearchQuery(query);
-        onSearch?.(query);
+        setSearchQuery(event.target.value);
     };
 
     const handleClear = () => {
         setSearchQuery('');
-        onSearch?.('');
     };
 
     return (

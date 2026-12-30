@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "check:comments": "node scripts/check-no-comments.mjs",
+    "verify": "yarn -s typecheck && yarn -s lint && yarn -s check:comments"
   },
   "dependencies": {
     "@contentful/rich-text-html-renderer": "^17.0.0",
@@ -14,9 +17,7 @@
     "@emotion/styled": "^11.13.5",
     "@mui/icons-material": "^6.1.10",
     "@mui/material": "^6.1.10",
-    "@mui/styles": "^6.1.10",
     "contentful": "^11.2.6",
-    "framer-motion": "^11.13.1",
     "next": "15.0.7",
     "react": "19.0.0-rc-66855b96-20241106",
     "react-dom": "19.0.0-rc-66855b96-20241106"

@@ -1,6 +1,6 @@
 export interface ContentImage {
     sys: {
-        id: string; // Unique identifier for the asset
+        id: string;
     };
     fields: {
         description: string;
@@ -21,26 +21,33 @@ export interface ContentImage {
 }
 
 export interface Content {
-    title: string; // Title of the content
+    title: string;
     platform?: string;
-    cover?: ContentImage; // Cover image
+    cover?: ContentImage;
     article?: {
-        content: any; // Rich text content in JSON format
+        content: any;
         data: any;
     };
     rating?: number;
     masterpiece?: boolean;
-    id?: string; // Custom ID field
-    category?: 'Collection' | 'Wishlist' | 'Game'; // Category field from Contentful (defaults to 'collection' if not set)
+    id?: string;
+    category?: 'Collection' | 'Wishlist' | 'Game';
     videoReview?: string;
     videoReview2?: string;
     videoReview3?: string;
-    /**
-     * List of friends associated with this game.
-     * Used for filtering only in the "Played Games" (completed) view.
-     */
     friends?: string[];
     externalLink1?: string;
     externalLink2?: string;
     externalLink3?: string;
 } 
+
+export interface GameSummary {
+    id: string;
+    title: string;
+    platform?: string;
+    coverUrl?: string;
+    rating?: number;
+    masterpiece?: boolean;
+    category?: Content['category'];
+    friends?: string[];
+}

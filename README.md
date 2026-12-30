@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GameLib
 
-## Getting Started
+Carlos's personal game library: the games he owns, wants and has played, with his ratings, reviews
+and links. A Next.js site whose content lives in Contentful.
 
-First, run the development server:
+## What it shows
+
+| Address | View | Games in it |
+|---|---|---|
+| `/collection` (also `/`) | Collection | Category `Collection`, or no category |
+| `/wishlist` | Wishlist | Category `Wishlist` |
+| `/games` | Played Games | Category `Game`, plus any other game with a rating |
+| `/friends` | Friends | Games linked to at least one friend |
+| `/game/<title>` | One game | Cover, rating, review, videos and external links |
+
+Every view has a text search and filters by platform, completed or not, and masterpiece; the Friends
+view also filters by friend. The browser remembers them. PlayStation 4 and 5 are selected on the first
+visit; Nintendo Switch games appear once that platform is ticked.
+
+## Running it
+
+Needs Node 20 and yarn 1. Create `.env.local` in the project folder (ignored by Git) with:
+
+| Variable | Use |
+|---|---|
+| `CONTENTFUL_SPACE_ID` | The Contentful space |
+| `CONTENTFUL_ACCESS_TOKEN` | Content Delivery API token, read only |
 
 ```bash
-npm run dev
-# or
+yarn install
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `yarn dev` | Development server |
+| `yarn verify` | Types, lint and the no-comments check |
+| `yarn build` | Production build; needs access to Contentful |
+| `yarn start` | Serves the production build |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`yarn check` is a built-in yarn command, not this project's checks.
 
-## Learn More
+## Adding a game
 
-To learn more about Next.js, take a look at the following resources:
+Create and publish a `gamePage` entry in Contentful. It appears on the site about a minute later,
+without a new deployment.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Field | Content |
+|---|---|
+| `title` | Name of the game; its address is made from it, so two games cannot share a title |
+| `platform` | `PlayStation 4`, `PlayStation 5` or `Nintendo Switch`, written exactly like this |
+| `category` | `Collection`, `Wishlist` or `Game` |
+| `cover` | Cover image |
+| `rating`, `masterpiece`, `article` | Rating, masterpiece mark and written review |
+| `videoReview`, `videoReview2`, `videoReview3` | YouTube videos: IGN, Before You Buy, HobbyConsolas |
+| `externalLink1`, `externalLink2`, `externalLink3` | HobbyConsolas, Metacritic, OpenCritic |
+| `friends` | Friends linked to the game |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How it is built
 
-## Deploy on Vercel
+Next.js 15 (Pages Router), React 19, TypeScript and MUI 6. Pages are generated from Contentful and
+refreshed at most once a minute. If Contentful fails, the last good page stays online.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/pages/            routes
+src/components/       interface; pages/ holds the two screens, contexts/ the search and filters
+src/lib/              Contentful access (server only)
+src/util/             view rules, address and rating helpers, platforms
+src/types/            Contentful entry types
+scripts/              repository checks
+.claude/skills/       rules and project knowledge for coding agents
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Code rules
+
+No comments in code; `yarn verify` fails on them. The rest is in `CLAUDE.md` and `.claude/skills/`.

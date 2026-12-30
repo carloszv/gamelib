@@ -1,3 +1,4 @@
+import BlurPlaceholder from '@/components/BlurPlaceholder';
 import ExternalLinks from '@/components/ExternalLinks';
 import Layout from '@/components/Layout';
 import Video from '@/components/Video';
@@ -12,7 +13,6 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import {
     Box,
-    CircularProgress,
     Container,
     Dialog,
     DialogContent,
@@ -27,13 +27,11 @@ import {
     styled,
     Snackbar,
     Alert,
-    Tooltip,
-    useMediaQuery,
-    useTheme
+    Tooltip
 } from '@mui/material';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 
 interface ContentPageProps {
@@ -57,6 +55,24 @@ const HeroSection = styled(Box)(({ theme }) => ({
         backgroundColor: 'transparent',
     },
 }));
+
+const HeroImage = styled(Image)(({ theme }) => ({
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    objectPosition: 'center',
+    [theme.breakpoints.down('sm')]: {
+        position: 'static',
+        height: 'auto',
+        objectFit: 'contain',
+    },
+}));
+
+const HERO_SIZES = '(max-width: 599.95px) calc(100vw - 32px), (max-width: 1199.95px) calc(100vw - 48px), 1152px';
+const SIDE_COVER_SIZES = '(max-width: 1199.95px) 33vw, 330px';
 
 const CoverImageContainer = styled(Box)(({ theme }) => ({
     position: 'relative',
@@ -129,28 +145,12 @@ const PlatformChip = styled(Chip)(({ theme }) => ({
 
 const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
     const router = useRouter();
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    const [mounted, setMounted] = useState(false);
     const [openFullScreen, setOpenFullScreen] = useState(false);
     const [imageError, setImageError] = useState(false);
     const [coverError, setCoverError] = useState(false);
     const [dialogImageError, setDialogImageError] = useState(false);
     const [dialogImageUrl, setDialogImageUrl] = useState<string | null>(null);
     const [snackbarOpen, setSnackbarOpen] = useState(false);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    // Handle fallback state consistently
-    if (router.isFallback) {
-        return (
-            <Container maxWidth="md" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-                <CircularProgress color="secondary" size={60} thickness={4} />
-            </Container>
-        );
-    }
 
     if (!content) return null;
 
@@ -194,22 +194,14 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
         setSnackbarOpen(false);
     };
 
-    // Only render content after mount to prevent hydration mismatches
-    if (!mounted) {
-        return (
-            <Layout title={content.title || 'Loading...'}>
-                <Container maxWidth="md" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-                    <CircularProgress color="secondary" size={60} thickness={4} />
-                </Container>
-            </Layout>
-        );
-    }
+    const videos = [content.videoReview, content.videoReview2, content.videoReview3]
+        .map((url, index) => ({ url, heading: index > 0 ? `Video Review ${index + 1}` : null }))
+        .filter((video): video is { url: string; heading: string | null } => Boolean(video.url));
 
     return (
         <Layout title={content.title}>
             <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
                 <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
-                    {/* Back Button */}
                     <IconButton 
                         onClick={handleBackClick} 
                         sx={{ 
@@ -223,54 +215,20 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                         <ArrowBackIcon />
                     </IconButton>
 
-                    {/* Hero Section with Cover Image */}
                     <HeroSection>
                         {content.cover?.fields.file.url && !imageError ? (
-                            isMobile ? (
-                            <Image
+                            <HeroImage
                                 src={convertURL(content.cover.fields.file.url)}
                                 alt={content.title}
                                 width={800}
                                 height={1067}
-                                style={{
-                                    width: '100%',
-                                    height: 'auto',
-                                    objectFit: 'contain',
-                                    objectPosition: 'center',
-                                }}
+                                sizes={HERO_SIZES}
+                                priority
                                 onError={() => setImageError(true)}
                             />
-                            ) : (
-                                <Image
-                                    src={convertURL(content.cover.fields.file.url)}
-                                    alt={content.title}
-                                    fill
-                                    style={{
-                                        objectFit: 'cover',
-                                        objectPosition: 'center',
-                                    }}
-                                    onError={() => setImageError(true)}
-                                />
-                            )
                         ) : (
-                            <Box
-                                sx={{
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    bottom: 0,
-                                    backgroundColor: '#e0e0e0',
-                                    backgroundImage: `
-                                        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 20px),
-                                        repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 20px)
-                                    `,
-                                    filter: 'blur(20px)',
-                                    zIndex: 0,
-                                }}
-                            />
+                            <BlurPlaceholder sx={{ zIndex: 0 }} />
                         )}
-                        {/* Gradient Overlay */}
                         <Box
                             sx={{
                                 position: 'absolute',
@@ -283,14 +241,12 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                             }}
                         />
 
-                        {/* Score Badge */}
                         {content.rating && (
                             <ScoreBadge sx={getRatingStyle(content.rating)}>
                                 {content.rating}
                             </ScoreBadge>
                         )}
 
-                        {/* Masterpiece Badge */}
                         {content.masterpiece && (
                             <MasterpieceBadge>
                                 <EmojiEventsIcon sx={{ fontSize: 20 }} />
@@ -301,7 +257,6 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                         )}
                     </HeroSection>
 
-                    {/* Title and Platform Section */}
                     <Box sx={{ mb: 4 }}>
                         <Box 
                             sx={{ 
@@ -313,7 +268,6 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                                 mb: 2 
                             }}
                         >
-                            {/* Title and Platform - Desktop: side by side, Mobile: stacked and centered */}
                             <Box 
                                 sx={{ 
                                     display: 'flex', 
@@ -340,7 +294,6 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                                     <PlatformChip label={content.platform} />
                                 )}
                             </Box>
-                            {/* Share Buttons */}
                             <Box 
                                 sx={{ 
                                     display: 'flex', 
@@ -380,11 +333,8 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                         <Divider sx={{ my: 3 }} />
                     </Box>
 
-                    {/* Main Content Grid */}
                     <Grid container spacing={4}>
-                        {/* Left Column: Review Article and Video Review */}
                         <Grid item xs={12} md={8}>
-                            {/* Review Article Section */}
                             {content.article && (
                                 <Paper
                                     elevation={0}
@@ -410,6 +360,7 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                                     <Divider sx={{ mb: 3 }} />
                                     <Typography
                                         variant="body1"
+                                        component="div"
                                         sx={{
                                             lineHeight: 1.8,
                                             color: '#333',
@@ -428,8 +379,7 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                                 </Paper>
                             )}
 
-                            {/* Video Review Section - Below Description */}
-                            {(content.videoReview || content.videoReview2 || content.videoReview3) && (
+                            {videos.length > 0 && (
                                 <Paper
                                     elevation={0}
                                     sx={{
@@ -452,45 +402,28 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                                     </Typography>
                                     <Divider sx={{ mb: 3 }} />
 
-                                    {content.videoReview && (
-                                        <Box sx={{ mb: (content.videoReview2 || content.videoReview3) ? 3 : 0 }}>
-                                            <Video url={content.videoReview} maxWidth={800} />
+                                    {videos.map((video, position) => (
+                                        <Box key={position} sx={{ mb: position < videos.length - 1 ? 3 : 0 }}>
+                                            {video.heading && (
+                                                <>
+                                                    <Typography
+                                                        variant="subtitle1"
+                                                        sx={{ fontWeight: 600, mb: 1, color: '#1a1a1a' }}
+                                                    >
+                                                        {video.heading}
+                                                    </Typography>
+                                                    <Divider sx={{ mb: 2 }} />
+                                                </>
+                                            )}
+                                            <Video url={video.url} maxWidth={800} />
                                         </Box>
-                                    )}
-
-                                    {content.videoReview2 && (
-                                        <Box sx={{ mb: content.videoReview3 ? 3 : 0 }}>
-                                            <Typography
-                                                variant="subtitle1"
-                                                sx={{ fontWeight: 600, mb: 1, color: '#1a1a1a' }}
-                                            >
-                                                Video Review 2
-                                            </Typography>
-                                            <Divider sx={{ mb: 2 }} />
-                                            <Video url={content.videoReview2} maxWidth={800} />
-                                        </Box>
-                                    )}
-
-                                    {content.videoReview3 && (
-                                        <Box>
-                                            <Typography
-                                                variant="subtitle1"
-                                                sx={{ fontWeight: 600, mb: 1, color: '#1a1a1a' }}
-                                            >
-                                                Video Review 3
-                                            </Typography>
-                                            <Divider sx={{ mb: 2 }} />
-                                            <Video url={content.videoReview3} maxWidth={800} />
-                                        </Box>
-                                    )}
+                                    ))}
                                 </Paper>
                             )}
                         </Grid>
 
-                        {/* Right Sidebar: Cover Image and External Links */}
                         <Grid item xs={12} md={4}>
                             <Box sx={{ position: 'sticky', top: 20 }}>
-                                {/* Cover Image - Desktop only */}
                                 {content.cover?.fields.file.url && (
                                     <Paper
                                         elevation={0}
@@ -510,6 +443,7 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                                                     src={convertURL(content.cover.fields.file.url)}
                                                     alt={`${content.title} Cover`}
                                                     fill
+                                                    sizes={SIDE_COVER_SIZES}
                                                     style={{
                                                         objectFit: 'contain',
                                                         objectPosition: 'center',
@@ -517,27 +451,12 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                                                     onError={() => setCoverError(true)}
                                                 />
                                             ) : (
-                                                <Box
-                                                    sx={{
-                                                        position: 'absolute',
-                                                        top: 0,
-                                                        left: 0,
-                                                        right: 0,
-                                                        bottom: 0,
-                                                        backgroundColor: '#e0e0e0',
-                                                        backgroundImage: `
-                                                            repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 20px),
-                                                            repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 20px)
-                                                        `,
-                                                        filter: 'blur(20px)',
-                                                    }}
-                                                />
+                                                <BlurPlaceholder />
                                             )}
                                         </CoverImageContainer>
                                     </Paper>
                                 )}
 
-                                {/* External Links */}
                                 <Paper
                                     elevation={0}
                                     sx={{
@@ -560,7 +479,6 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                 </Container>
             </Box>
 
-            {/* Full Screen Image Dialog */}
             <Dialog
                 open={openFullScreen}
                 onClose={handleCloseFullScreen}
@@ -588,7 +506,6 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                         overflow: 'hidden',
                     }}
                 >
-                    {/* Close button */}
                     <IconButton
                         onClick={handleCloseFullScreen}
                         sx={{
@@ -634,7 +551,7 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                             />
                         </Box>
                     ) : (
-                        <Box
+                        <BlurPlaceholder
                             sx={{
                                 position: 'relative',
                                 width: '100%',
@@ -644,19 +561,12 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                                 alignItems: 'center',
                                 maxWidth: '90vw',
                                 maxHeight: '85vh',
-                                backgroundColor: '#e0e0e0',
-                                backgroundImage: `
-                                    repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 20px),
-                                    repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 20px)
-                                `,
-                                filter: 'blur(20px)',
                             }}
                         />
                     )}
                 </DialogContent>
             </Dialog>
 
-            {/* Snackbar for copy link notification */}
             <Snackbar
                 open={snackbarOpen}
                 autoHideDuration={3000}
@@ -673,4 +583,3 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
 
 export default ContentPage;
 
-export async function getStaticProps() {}

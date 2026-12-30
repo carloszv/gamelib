@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { makeStyles } from '@mui/styles';
+import { Box } from '@mui/material';
 
 type VideoProps = {
     url: string;
@@ -12,30 +12,6 @@ const Video = ({
     aspectRatio = 16/9, 
     maxWidth = 600 
 }: VideoProps) => {
-    const useStyles = makeStyles((theme) => ({
-        maxWidth: {
-            maxWidth: maxWidth,
-            margin: '20px auto'
-        },
-        container: {
-            position: 'relative',
-            paddingBottom: `${(1/aspectRatio) * 100}%`,
-            height: 0,
-            overflow: 'hidden',
-
-            '& iframe': {
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100%'
-            }
-        },
-    }));
-
-    const classes = useStyles();
-
-    // Memoize YouTube ID extraction
     const videoId = useMemo(() => {
         if (!url) return null;
         
@@ -56,17 +32,32 @@ const Video = ({
     if (!videoId) return null;
 
     return (
-        <div className={classes.maxWidth}>
-            <div className={classes.container}>
+        <Box sx={{ maxWidth, margin: '20px auto' }}>
+            <Box
+                sx={{
+                    position: 'relative',
+                    paddingBottom: `${(1 / aspectRatio) * 100}%`,
+                    height: 0,
+                    overflow: 'hidden',
+                    '& iframe': {
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                    },
+                }}
+            >
                 <iframe
                     src={`https://www.youtube.com/embed/${videoId}`}
                     title="YouTube video player"
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
+                    loading="lazy"
                 />
-            </div>
-        </div>
+            </Box>
+        </Box>
     );
 };
 

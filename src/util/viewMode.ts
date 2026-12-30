@@ -1,4 +1,4 @@
-import { ViewMode } from '@/components/contexts/SearchContext';
+export type ViewMode = 'collection' | 'wishlist' | 'completed' | 'friends';
 
 export const CATEGORY_PATHS = ['collection', 'wishlist', 'games', 'friends'] as const;
 export type CategoryPath = (typeof CATEGORY_PATHS)[number];

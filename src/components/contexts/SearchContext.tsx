@@ -1,8 +1,6 @@
 import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
+import { DEFAULT_PLATFORMS } from '@/util/constants';
 
-export type ViewMode = 'collection' | 'wishlist' | 'completed' | 'friends';
-
-// Define the shape of the context
 interface SearchContextType {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -10,8 +8,6 @@ interface SearchContextType {
   setSelectedPlatforms: (platforms: string[]) => void;
   selectedFriends: string[];
   setSelectedFriends: (friends: string[]) => void;
-  viewMode: ViewMode;
-  setViewMode: (mode: ViewMode) => void;
   showCompleted: boolean;
   setShowCompleted: (show: boolean) => void;
   showNotCompleted: boolean;
@@ -20,7 +16,6 @@ interface SearchContextType {
   setShowMasterpiece: (show: boolean) => void;
 }
 
-// Create the context with a default value
 const SearchContext = createContext<SearchContextType>({
   searchQuery: '',
   setSearchQuery: () => {},
@@ -28,8 +23,6 @@ const SearchContext = createContext<SearchContextType>({
   setSelectedPlatforms: () => {},
   selectedFriends: [],
   setSelectedFriends: () => {},
-  viewMode: 'collection',
-  setViewMode: () => {},
   showCompleted: true,
   setShowCompleted: () => {},
   showNotCompleted: true,
@@ -38,30 +31,21 @@ const SearchContext = createContext<SearchContextType>({
   setShowMasterpiece: () => {}
 });
 
-// Create a provider component
-export const SearchProvider: React.FC<{ children: ReactNode; initialViewMode?: ViewMode }> = ({
-  children,
-  initialViewMode = 'collection',
-}) => {
-  // Initialize state with default values
+export const SearchProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
+  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>(DEFAULT_PLATFORMS);
    const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
-  const [viewMode, setViewMode] = useState<ViewMode>(initialViewMode);
   const [showCompleted, setShowCompleted] = useState<boolean>(true);
   const [showNotCompleted, setShowNotCompleted] = useState<boolean>(true);
   const [showMasterpiece, setShowMasterpiece] = useState<boolean>(false);
   const [isHydrated, setIsHydrated] = useState<boolean>(false);
 
-  // Load from localStorage after mount
   useEffect(() => {
     const storedSearchQuery = localStorage.getItem('searchQuery') || '';
     const storedPlatformsJson = localStorage.getItem('selectedPlatforms');
-    // Default to PlayStation 4 and PlayStation 5 if no stored value exists
-    const defaultPlatforms = ['PlayStation 4', 'PlayStation 5'];
     const storedPlatforms = storedPlatformsJson 
       ? JSON.parse(storedPlatformsJson)
-      : defaultPlatforms;
+      : DEFAULT_PLATFORMS;
     const storedFriendsJson = localStorage.getItem('selectedFriends');
     const storedFriends = storedFriendsJson ? JSON.parse(storedFriendsJson) : [];
     const storedShowCompleted = localStorage.getItem('showCompleted') !== 'false';
@@ -77,7 +61,6 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialViewMode?: V
     setIsHydrated(true);
   }, []);
 
-  // Persist to localStorage whenever values change
   useEffect(() => {
     if (isHydrated) {
       localStorage.setItem('searchQuery', searchQuery);
@@ -105,8 +88,6 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialViewMode?: V
       setSelectedPlatforms,
       selectedFriends,
       setSelectedFriends,
-      viewMode,
-      setViewMode,
       showCompleted,
       setShowCompleted,
       showNotCompleted,
@@ -119,7 +100,6 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialViewMode?: V
   );
 };
 
-// Custom hook to use the search context
 export const useSearch = () => {
   const context = useContext(SearchContext);
   if (!context) {

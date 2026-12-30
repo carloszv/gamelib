@@ -1,0 +1,59 @@
+---
+name: gamelib-repository
+description: Facts about the GameLib repository, covering structure, data flow, Contentful fields, categories and known traps. Use when starting any work in it or when asked how something in the app works.
+---
+
+# Repository: GameLib
+
+A starting point, not a replacement for reading the code. Check a fact in the code before
+relying on it, and correct this file when it is out of date.
+
+## Stack
+
+Next.js 15 with the Pages Router (`src/pages`, there is no `app` folder), React 19 RC, MUI 6,
+TypeScript strict, Contentful, yarn 1. No test framework. `@/` means `src/`.
+
+## Data flow
+
+1. `src/lib/contentful.ts` reads Contentful with the delivery token (published entries only), on the
+   server only: `getGameSummaries`, `getGameTitles`, `getGameById`.
+2. Pages are static and regenerate at most every 60 seconds:
+   - `src/pages/[category].tsx`: `/collection`, `/wishlist`, `/games`, `/friends`, shown by
+     `src/components/pages/HomePage.tsx`. Each page receives one sorted list of `GameSummary`;
+     `src/util/gameLists.ts` derives the list of each view. `/` redirects to `/collection`.
+   - `src/pages/game/[title].tsx` (by title slug) and `src/pages/content/[id].tsx` (by entry id, for old
+     links, built on demand), shown by `src/components/pages/ContentPage.tsx` with the full `Content`.
+3. The view mode comes from the route. `src/components/contexts/SearchContext.tsx` holds the search and
+   the filters and keeps them in `localStorage`.
+
+## Views and categories
+
+- Contentful content type `gamePage`; `category` is `Collection`, `Wishlist` or `Game`. A game
+  without a category counts as `Collection`.
+- The code calls the "Played Games" view `completed` and its path is `games`; `src/util/viewMode.ts`
+  translates. It lists every `Game` entry plus any other entry with a rating.
+- The Friends view lists games with at least one friend.
+- `src/types/contentTypes.ts` describes an entry (`Content`) and its short form (`GameSummary`). A new
+  field needs the Contentful model and `Content` to change together. To use it in cards or filters, add
+  it to `GameSummary`, `SUMMARY_FIELDS` and `toSummary` as well.
+
+## Traps
+
+- Keep the pages light: never send articles or full entries to the category pages.
+- Let Contentful errors throw in `getStaticProps`: Next then keeps the last good page. Catching them
+  publishes an empty library or a false 404.
+- Next cannot serialise `undefined` in page props; `src/lib/contentful.ts` removes it.
+- A game's address comes from its title (`titleToSlug`). Renaming a game changes its link, and two
+  games whose titles give the same slug collide: the first one wins.
+- Titles in Contentful may have spaces at either end; trim before comparing.
+- `cover.fields.file.url` has no protocol; use `convertURL`. `next/image` only accepts the hosts
+  listed in `next.config.ts`.
+- A platform missing from `PLATFORMS` in `src/util/constants.ts` has no filter, so its games stay
+  hidden. New platforms go there, and in `DEFAULT_PLATFORMS` if shown at first.
+- `src/util/funtions.ts` and `ScrollTotopButton.tsx` are misspelt: import them
+  as they are and rename only when asked.
+
+## Secrets
+
+`.env.local` is ignored by Git. Name its variables, never print their values. Only variables that
+are safe for everyone to read may start with `NEXT_PUBLIC_`.

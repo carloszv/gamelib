@@ -1,22 +1,19 @@
 import React from 'react';
 import { GetStaticPaths, GetStaticProps } from 'next';
 
-import { SearchProvider, ViewMode } from '@/components/contexts/SearchContext';
+import { SearchProvider } from '@/components/contexts/SearchContext';
 import HomePage from '@/components/pages/HomePage';
 import { getHomePageProps, HomePageProps } from '@/lib/getHomePageProps';
-import { CATEGORY_PATHS, categoryToViewMode, isValidCategory } from '@/util/viewMode';
+import { CATEGORY_PATHS, categoryToViewMode, isValidCategory, ViewMode } from '@/util/viewMode';
 
 interface CategoryPageProps extends HomePageProps {
-    initialViewMode: ViewMode;
+    viewMode: ViewMode;
 }
 
-const CategoryPage: React.FC<CategoryPageProps> = ({
-    initialViewMode,
-    ...homePageProps
-}) => {
+const CategoryPage: React.FC<CategoryPageProps> = (props) => {
     return (
-        <SearchProvider initialViewMode={initialViewMode}>
-            <HomePage {...homePageProps} />
+        <SearchProvider>
+            <HomePage {...props} />
         </SearchProvider>
     );
 };
@@ -46,7 +43,7 @@ export const getStaticProps: GetStaticProps<CategoryPageProps> = async ({ params
         ...homePageData,
         props: {
             ...homePageData.props,
-            initialViewMode: viewMode,
+            viewMode,
         },
     };
 };

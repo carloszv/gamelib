@@ -1,8 +1,8 @@
-import { Content } from "@/types/contentTypes"
+import type { GameSummary } from "@/types/contentTypes"
 import { styled, alpha } from '@mui/material';
 
 type ListCounterProps = {
-    filteredGamePages: Content[]
+    filteredGamePages: GameSummary[]
 }
 
 const CounterContainer = styled('div')(({ theme }) => ({

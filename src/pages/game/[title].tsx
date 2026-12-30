@@ -1,6 +1,6 @@
 import { GetStaticPaths, GetStaticProps } from 'next';
-import { fetchAllGamePages } from '../../api/api';
 import ContentPage from '../../components/pages/ContentPage';
+import { getGameById, getGameTitles } from '../../lib/contentful';
 import { Content } from '../../types/contentTypes';
 import { titleToSlug } from '../../util/funtions';
 
@@ -11,51 +11,26 @@ interface Props {
 export default ContentPage;
 
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
-    try {
-        // Check if params and title exist
-        if (!params || !params.title) {
-            throw new Error("Missing 'title' in getStaticProps");
-        }
+    const titleSlug = params?.title as string;
+    const games = await getGameTitles();
+    const match = games.find(game => titleToSlug(game.title) === titleSlug);
+    const content = match ? await getGameById(match.id) : null;
 
-        const titleSlug = params.title as string;
-        
-        // Fetch all game pages
-        const allGames = await fetchAllGamePages();
-        
-        // Find the game by matching the slug to the title
-        const content = allGames.find(game => {
-            const gameSlug = titleToSlug(game.title);
-            return gameSlug === titleSlug;
-        });
-
-        if (!content) {
-            return { notFound: true };
-        }
-
-        return {
-            props: { content },
-            revalidate: 60, // Regenerate every 60 seconds
-        };
-    } catch (error) {
-        console.error('Error in getStaticProps:', error);
-        return { notFound: true };
+    if (!content) {
+        return { notFound: true, revalidate: 60 };
     }
+
+    return {
+        props: { content },
+        revalidate: 60,
+    };
 };
 
 export const getStaticPaths: GetStaticPaths = async () => {
-    try {
-        const entries = await fetchAllGamePages();
+    const games = await getGameTitles();
 
-        const paths = entries.map((entry) => ({
-            params: { title: titleToSlug(entry.title) },
-        }));
-
-        return {
-            paths,
-            fallback: true, // Enable fallback rendering for new content
-        };
-    } catch (error) {
-        console.error('Error in getStaticPaths:', error);
-        return { paths: [], fallback: true };
-    }
+    return {
+        paths: games.map(game => ({ params: { title: titleToSlug(game.title) } })),
+        fallback: 'blocking',
+    };
 };

@@ -15,6 +15,7 @@ import {
     alpha
 } from '@mui/material';
 import { useSearch } from './contexts/SearchContext';
+import type { ViewMode } from '@/util/viewMode';
 
 const StyledMenu = styled(Menu)(({ theme }) => ({
     '& .MuiPaper-root': {
@@ -83,9 +84,10 @@ interface SearchFilterProps {
     PLATFORMS: string[];
     masterpieceCount: number;
     friendsOptions: string[];
+    viewMode: ViewMode;
 }
 
-const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount, friendsOptions }) => {    
+const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount, friendsOptions, viewMode }) => {    
     const { 
         selectedPlatforms, 
         setSelectedPlatforms,
@@ -95,7 +97,6 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount
         setShowNotCompleted,
         showMasterpiece,
         setShowMasterpiece,
-        viewMode,
         selectedFriends,
         setSelectedFriends
     } = useSearch();
@@ -115,10 +116,8 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount
         const newSelectedPlatforms = [...selectedPlatforms];
 
         if (currentIndex === -1) {
-            // If this platform wasn't selected, just add it
             newSelectedPlatforms.push(platform);
         } else {
-            // If this platform was selected and it's the last one, find an unselected one to check
             if (newSelectedPlatforms.length === 1) {
                 const unselectedPlatform = PLATFORMS.find(p => !newSelectedPlatforms.includes(p));
                 if (unselectedPlatform) {
@@ -146,23 +145,18 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount
 
     const handleCompletionChange = (isCompleted: boolean) => {
         if (isCompleted) {
-            // If clicking on Completed
             if (showCompleted && !showNotCompleted) {
-                // If Completed is checked and Not Completed is unchecked, check Not Completed
                 setShowNotCompleted(true);
             }
             setShowCompleted(!showCompleted);
         } else {
-            // If clicking on Not Completed
             if (showNotCompleted && !showCompleted) {
-                // If Not Completed is checked and Completed is unchecked, check Completed
                 setShowCompleted(true);
             }
             setShowNotCompleted(!showNotCompleted);
         }
     };
 
-    // Note: Platform initialization is now handled in SearchContext with default values
 
     return (
         <>
