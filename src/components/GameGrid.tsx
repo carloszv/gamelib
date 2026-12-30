@@ -60,4 +60,4 @@ const GameGrid: React.FC<GameGridProps> = ({ filteredGamePages, showTitle = true
     );
 };
 
-export default GameGrid; 
+export default React.memo(GameGrid); 

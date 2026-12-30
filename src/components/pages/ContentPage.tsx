@@ -1,4 +1,5 @@
 import BlurPlaceholder from '@/components/BlurPlaceholder';
+import { useSearch } from '@/components/contexts/SearchContext';
 import ExternalLinks from '@/components/ExternalLinks';
 import Layout from '@/components/Layout';
 import Video from '@/components/Video';
@@ -145,6 +146,7 @@ const PlatformChip = styled(Chip)(({ theme }) => ({
 
 const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
     const router = useRouter();
+    const { hasVisitedList } = useSearch();
     const [openFullScreen, setOpenFullScreen] = useState(false);
     const [imageError, setImageError] = useState(false);
     const [coverError, setCoverError] = useState(false);
@@ -155,7 +157,11 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
     if (!content) return null;
 
     const handleBackClick = () => {
-        router.push('/');
+        if (hasVisitedList) {
+            router.back();
+        } else {
+            router.push('/collection');
+        }
     };
 
     const handleOpenFullScreen = (imageUrl: string) => {

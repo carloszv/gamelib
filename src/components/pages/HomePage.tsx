@@ -30,13 +30,14 @@ const TopBar = styled('div')({
 
 const HomePage: React.FC<HomePageProps & { viewMode: ViewMode }> = ({ games, viewMode }) => {
     const { 
-        searchQuery, 
+        appliedSearchQuery, 
         selectedPlatforms, 
         selectedFriends,
         setSelectedFriends,
         showCompleted,
         showNotCompleted,
-        showMasterpiece
+        showMasterpiece,
+        markListVisited
     } = useSearch();
     
     const router = useRouter();
@@ -60,9 +61,11 @@ const HomePage: React.FC<HomePageProps & { viewMode: ViewMode }> = ({ games, vie
         }
     }, [viewMode, friendsOptions, selectedFriends.length, setSelectedFriends]);
 
+    useEffect(markListVisited, [markListVisited]);
+
     const filteredGamePages = useMemo(() => {
         return currentList.filter(page => {
-            const matchesSearch = page.title.toLowerCase().includes(searchQuery.toLowerCase());
+            const matchesSearch = page.title.toLowerCase().includes(appliedSearchQuery.toLowerCase());
             
             const matchesPlatform = page.platform ? selectedPlatforms.includes(page.platform) : false;
             
@@ -80,7 +83,7 @@ const HomePage: React.FC<HomePageProps & { viewMode: ViewMode }> = ({ games, vie
             return matchesSearch && matchesPlatform && matchesCompletion && matchesMasterpiece && matchesFriends;
         });
     }, [
-        searchQuery, 
+        appliedSearchQuery, 
         selectedPlatforms, 
         viewMode,
         currentList,

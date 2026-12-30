@@ -1,7 +1,5 @@
-import React from 'react';
 import { GetStaticPaths, GetStaticProps } from 'next';
 
-import { SearchProvider } from '@/components/contexts/SearchContext';
 import HomePage from '@/components/pages/HomePage';
 import { getHomePageProps, HomePageProps } from '@/lib/getHomePageProps';
 import { CATEGORY_PATHS, categoryToViewMode, isValidCategory, ViewMode } from '@/util/viewMode';
@@ -9,14 +7,6 @@ import { CATEGORY_PATHS, categoryToViewMode, isValidCategory, ViewMode } from '@
 interface CategoryPageProps extends HomePageProps {
     viewMode: ViewMode;
 }
-
-const CategoryPage: React.FC<CategoryPageProps> = (props) => {
-    return (
-        <SearchProvider>
-            <HomePage {...props} />
-        </SearchProvider>
-    );
-};
 
 export const getStaticPaths: GetStaticPaths = async () => {
     return {
@@ -48,4 +38,4 @@ export const getStaticProps: GetStaticProps<CategoryPageProps> = async ({ params
     };
 };
 
-export default CategoryPage;
+export default HomePage;

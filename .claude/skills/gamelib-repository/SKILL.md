@@ -26,7 +26,9 @@ TypeScript strict, Contentful, yarn 1. No test framework. `@/` means `src/`.
    - `src/pages/game/[title].tsx` (by title slug) and `src/pages/content/[id].tsx` (by entry id, for old
      links, built on demand), shown by `src/components/pages/ContentPage.tsx` with the full `Content`.
 3. The view mode comes from the route. `src/components/contexts/SearchContext.tsx` holds the search and
-   the filters and keeps them in `localStorage`.
+   the filters and keeps them in `localStorage`. Its provider is in `src/pages/_app.tsx`, so
+   filters survive opening a game and coming back; inside a page they would be lost and the full list
+   would flash. Lists filter by `appliedSearchQuery`, which follows the typed `searchQuery` after 300 ms.
 
 ## Views and categories
 
