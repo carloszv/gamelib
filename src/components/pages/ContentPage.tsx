@@ -46,7 +46,7 @@ const HeroSection = styled(Box)(({ theme }) => ({
     minHeight: 400,
     maxHeight: 600,
     marginBottom: theme.spacing(4),
-    borderRadius: theme.shape.borderRadius * 2,
+    borderRadius: `calc(${theme.shape.borderRadius}px * 2)`,
     overflow: 'hidden',
     backgroundColor: '#1a1a1a',
     [theme.breakpoints.down('sm')]: {
@@ -78,7 +78,7 @@ const SIDE_COVER_SIZES = '(max-width: 1199.95px) 33vw, 330px';
 const CoverImageContainer = styled(Box)(({ theme }) => ({
     position: 'relative',
     width: '100%',
-    borderRadius: theme.shape.borderRadius * 2,
+    borderRadius: `calc(${theme.shape.borderRadius}px * 2)`,
     overflow: 'hidden',
     backgroundColor: '#f0f0f0',
     cursor: 'pointer',
@@ -127,7 +127,7 @@ const MasterpieceBadge = styled(Box)(({ theme }) => ({
     backgroundColor: alpha('#FFD700', 0.95),
     color: '#1a1a1a',
     padding: theme.spacing(1, 2),
-    borderRadius: theme.shape.borderRadius * 2,
+    borderRadius: `calc(${theme.shape.borderRadius}px * 2)`,
     fontWeight: 700,
     fontSize: '0.875rem',
     boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
@@ -229,7 +229,7 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                                 width={800}
                                 height={1067}
                                 sizes={HERO_SIZES}
-                                priority
+                                preload
                                 onError={() => setImageError(true)}
                             />
                         ) : (
@@ -340,7 +340,7 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                     </Box>
 
                     <Grid container spacing={4}>
-                        <Grid item xs={12} md={8}>
+                        <Grid size={{ xs: 12, md: 8 }}>
                             {content.article && (
                                 <Paper
                                     elevation={0}
@@ -428,7 +428,7 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                             )}
                         </Grid>
 
-                        <Grid item xs={12} md={4}>
+                        <Grid size={{ xs: 12, md: 4 }}>
                             <Box sx={{ position: 'sticky', top: 20 }}>
                                 {content.cover?.fields.file.url && (
                                     <Paper
@@ -490,13 +490,15 @@ const ContentPage: React.FC<ContentPageProps> = ({ content }) => {
                 onClose={handleCloseFullScreen}
                 maxWidth="xl"
                 fullWidth
-                TransitionComponent={Zoom}
-                PaperProps={{
-                    sx: {
-                        borderRadius: 4,
-                        maxWidth: '95%',
-                        margin: 'auto'
-                    }
+                slots={{ transition: Zoom }}
+                slotProps={{
+                    paper: {
+                        sx: {
+                            borderRadius: 4,
+                            maxWidth: '95%',
+                            margin: 'auto'
+                        }
+                    },
                 }}
             >
                 <DialogContent

@@ -91,8 +91,7 @@ const Card: React.FC<CardProps> = ({ page, showTitle = true, index = 0 }) => {
                                 objectFit: "fill",
                                 filter: 'brightness(0.9)'
                             }}
-                            loading={isAboveFold ? "eager" : "lazy"}
-                            priority={isAboveFold}
+                            preload={isAboveFold}
                             onError={() => setImageError(true)}
                         />
                     ) : (

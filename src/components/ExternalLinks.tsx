@@ -51,7 +51,7 @@ const PreviewCard = styled(Card)(({ theme }) => ({
     width: '100%',
     maxWidth: 320,
     height: 120,
-    borderRadius: theme.shape.borderRadius * 2,
+    borderRadius: `calc(${theme.shape.borderRadius}px * 2)`,
     transition: theme.transitions.create(['transform', 'box-shadow'], {
         duration: theme.transitions.duration.shorter,
     }),

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import ts from "typescript";
 
-const roots = ["src", "scripts", "next.config.ts"];
+const roots = ["src", "scripts", "next.config.ts", "eslint.config.mjs"];
 const scriptKinds = new Map([
   [".ts", ts.ScriptKind.TS],
   [".tsx", ts.ScriptKind.TSX],

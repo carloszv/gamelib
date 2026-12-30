@@ -145,8 +145,10 @@ const MenuButton: React.FC<MenuButtonProps> = ({
                 anchor="right"
                 open={open}
                 onClose={handleClose}
-                ModalProps={{
-                    keepMounted: true,
+                slotProps={{
+                    root: {
+                        keepMounted: true,
+                    },
                 }}
             >
                 <List sx={{ paddingTop: 2 }}>
@@ -165,8 +167,12 @@ const MenuButton: React.FC<MenuButtonProps> = ({
                                     {item.icon}
                                     <ListItemText 
                                         primary={item.label}
-                                        primaryTypographyProps={{
-                                            fontWeight: viewMode === item.mode ? 600 : 400,
+                                        slotProps={{
+                                            primary: {
+                                                sx: {
+                                                    fontWeight: viewMode === item.mode ? 600 : 400,
+                                                },
+                                            },
                                         }}
                                     />
                                     {item.count > 0 && (

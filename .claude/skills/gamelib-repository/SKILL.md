@@ -10,8 +10,8 @@ relying on it, and correct this file when it is out of date.
 
 ## Stack
 
-Next.js 15 with the Pages Router (`src/pages`, there is no `app` folder), React 19 RC, MUI 6,
-TypeScript strict, Contentful, yarn 1. No test framework. `@/` means `src/`.
+Next.js 16 with the Pages Router (`src/pages`, there is no `app` folder), React 19, MUI 9,
+TypeScript 5.9 strict, ESLint 9, Contentful, Node 24, yarn 1. No test framework. `@/` means `src/`.
 
 ## Data flow
 
@@ -26,7 +26,7 @@ TypeScript strict, Contentful, yarn 1. No test framework. `@/` means `src/`.
    - `src/pages/game/[title].tsx` (by title slug) and `src/pages/content/[id].tsx` (by entry id, for old
      links, built on demand), shown by `src/components/pages/ContentPage.tsx` with the full `Content`.
 3. The view mode comes from the route. `src/components/contexts/SearchContext.tsx` holds the search and
-   the filters and keeps them in `localStorage`. Its provider is in `src/pages/_app.tsx`, so
+   the filters; `src/util/storedFilters.ts` reads and writes them in `localStorage`. Its provider is in `src/pages/_app.tsx`, so
    filters survive opening a game and coming back; inside a page they would be lost and the full list
    would flash. Lists filter by `appliedSearchQuery`, which follows the typed `searchQuery` after 300 ms.
 

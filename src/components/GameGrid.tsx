@@ -28,10 +28,7 @@ const GameGrid: React.FC<GameGridProps> = ({ filteredGamePages, showTitle = true
                 filteredGamePages.map((page, index) => (
                     <Grid
                         key={page.id}
-                        item
-                        xs={5.5}
-                        sm={4}
-                        md={2}
+                        size={{ xs: 5.5, sm: 4, md: 2 }}
                         sx={{
                             transition: 'transform 0.3s ease, box-shadow 0.3s ease',
                             '&:hover': {

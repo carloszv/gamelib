@@ -19,7 +19,7 @@ visit; Nintendo Switch games appear once that platform is ticked.
 
 ## Running it
 
-Needs Node 20 and yarn 1. Create `.env.local` in the project folder (ignored by Git) with:
+Needs Node 24 (`nvm use` picks it from `.nvmrc`) and yarn 1. Create `.env.local` in the project folder (ignored by Git) with:
 
 | Variable | Use |
 |---|---|
@@ -75,7 +75,7 @@ is also how a replaced cover image, or the old address of a renamed game, is upd
 
 ## How it is built
 
-Next.js 15 (Pages Router), React 19, TypeScript and MUI 6. Pages are generated from Contentful and
+Next.js 16 (Pages Router), React 19, TypeScript and MUI 9. Pages are generated from Contentful and
 refreshed when something is published. If Contentful fails, the last good page stays online.
 
 ```

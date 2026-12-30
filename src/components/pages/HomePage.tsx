@@ -37,7 +37,8 @@ const HomePage: React.FC<HomePageProps & { viewMode: ViewMode }> = ({ games, vie
         showCompleted,
         showNotCompleted,
         showMasterpiece,
-        markListVisited
+        markListVisited,
+        areFiltersLoaded
     } = useSearch();
     
     const router = useRouter();
@@ -56,10 +57,10 @@ const HomePage: React.FC<HomePageProps & { viewMode: ViewMode }> = ({ games, vie
     };
 
     useEffect(() => {
-        if (viewMode === 'friends' && friendsOptions.length > 0 && selectedFriends.length === 0) {
+        if (areFiltersLoaded && viewMode === 'friends' && friendsOptions.length > 0 && selectedFriends.length === 0) {
             setSelectedFriends([...friendsOptions]);
         }
-    }, [viewMode, friendsOptions, selectedFriends.length, setSelectedFriends]);
+    }, [areFiltersLoaded, viewMode, friendsOptions, selectedFriends.length, setSelectedFriends]);
 
     useEffect(markListVisited, [markListVisited]);
 

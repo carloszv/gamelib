@@ -193,9 +193,13 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount
                             />
                             <ListItemText 
                                 primary={platform}
-                                primaryTypographyProps={{
-                                    fontSize: '0.875rem',
-                                    fontWeight: selectedPlatforms.includes(platform) ? 600 : 400,
+                                slotProps={{
+                                    primary: {
+                                        sx: {
+                                            fontSize: '0.875rem',
+                                            fontWeight: selectedPlatforms.includes(platform) ? 600 : 400,
+                                        },
+                                    },
                                 }}
                             />
                         </StyledMenuItem>
@@ -217,9 +221,13 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount
                                 />
                                 <ListItemText 
                                     primary={friend}
-                                    primaryTypographyProps={{
-                                        fontSize: '0.875rem',
-                                        fontWeight: selectedFriends.includes(friend) ? 600 : 400,
+                                    slotProps={{
+                                        primary: {
+                                            sx: {
+                                                fontSize: '0.875rem',
+                                                fontWeight: selectedFriends.includes(friend) ? 600 : 400,
+                                            },
+                                        },
                                     }}
                                 />
                             </StyledMenuItem>
@@ -239,9 +247,13 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount
                         />
                         <ListItemText 
                             primary="Completed"
-                            primaryTypographyProps={{
-                                fontSize: '0.875rem',
-                                fontWeight: showCompleted ? 600 : 400,
+                            slotProps={{
+                                primary: {
+                                    sx: {
+                                        fontSize: '0.875rem',
+                                        fontWeight: showCompleted ? 600 : 400,
+                                    },
+                                },
                             }}
                         />
                     </StyledMenuItem>
@@ -255,9 +267,13 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount
                         />
                         <ListItemText 
                             primary="Not Completed"
-                            primaryTypographyProps={{
-                                fontSize: '0.875rem',
-                                fontWeight: showNotCompleted ? 600 : 400,
+                            slotProps={{
+                                primary: {
+                                    sx: {
+                                        fontSize: '0.875rem',
+                                        fontWeight: showNotCompleted ? 600 : 400,
+                                    },
+                                },
                             }}
                         />
                     </StyledMenuItem>
@@ -273,10 +289,14 @@ const SearchFilter: React.FC<SearchFilterProps> = ({ PLATFORMS, masterpieceCount
                         />
                         <ListItemText 
                             primary={`Masterpiece${masterpieceCount > 0 ? ` (${masterpieceCount})` : ''}`}
-                            primaryTypographyProps={{
-                                fontSize: '0.875rem',
-                                fontWeight: masterpieceCount > 0 && showMasterpiece ? 600 : 400,
-                                color: masterpieceCount === 0 ? 'text.disabled' : 'text.primary',
+                            slotProps={{
+                                primary: {
+                                    sx: {
+                                        fontSize: '0.875rem',
+                                        fontWeight: masterpieceCount > 0 && showMasterpiece ? 600 : 400,
+                                        color: masterpieceCount === 0 ? 'text.disabled' : 'text.primary',
+                                    },
+                                },
                             }}
                         />
                     </StyledMenuItem>

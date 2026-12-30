@@ -63,23 +63,25 @@ const SearchBar: React.FC = () => {
             placeholder="Search..."
             value={searchQuery}
             onChange={handleChange}
-            InputProps={{
-                startAdornment: (
-                    <InputAdornment position="start">
-                        <SearchIcon sx={{ color: 'text.primary' }} />
-                    </InputAdornment>
-                ),
-                endAdornment: searchQuery && (
-                    <InputAdornment position="end">
-                        <StyledIconButton
-                            size="small"
-                            onClick={handleClear}
-                            edge="end"
-                        >
-                            <ClearIcon fontSize="small" />
-                        </StyledIconButton>
-                    </InputAdornment>
-                ),
+            slotProps={{
+                input: {
+                    startAdornment: (
+                        <InputAdornment position="start">
+                            <SearchIcon sx={{ color: 'text.primary' }} />
+                        </InputAdornment>
+                    ),
+                    endAdornment: searchQuery && (
+                        <InputAdornment position="end">
+                            <StyledIconButton
+                                size="small"
+                                onClick={handleClear}
+                                edge="end"
+                            >
+                                <ClearIcon fontSize="small" />
+                            </StyledIconButton>
+                        </InputAdornment>
+                    ),
+                },
             }}
         />
     );
