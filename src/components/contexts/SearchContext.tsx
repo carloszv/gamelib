@@ -1,5 +1,6 @@
-import React, { createContext, ReactNode, useCallback, useContext, useRef, useState, useSyncExternalStore } from 'react';
+import React, { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Filters, getFilters, getServerFilters, subscribeToFilters, updateFilters } from '@/util/storedFilters';
+import { showFilteredList } from '@/util/pendingFilters';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -30,6 +31,10 @@ export const SearchProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [typedSearchQuery, setTypedSearchQuery] = useState<string | null>(null);
   const [hasVisitedList, setHasVisitedList] = useState<boolean>(false);
   const searchDelay = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    if (areFiltersLoaded) showFilteredList();
+  }, [areFiltersLoaded]);
 
   const markListVisited = useCallback(() => setHasVisitedList(true), []);
 

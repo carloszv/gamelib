@@ -49,6 +49,9 @@ TypeScript 5.9 strict, ESLint 9, Contentful, Node 24, yarn 1. No test framework.
 - Contentful's delivery API lags a little behind a publish, so the webhook route waits until it serves the
   new revision before rebuilding. Rebuilding at once could freeze the old content.
 - A new route that lists games must be added to the paths in `src/pages/api/revalidate.ts`.
+- The server renders the list with the default filters. When the browser has other filters stored, a
+  script in `_document.tsx` (`src/util/pendingFilters.ts`) hides the list until they apply, so it does
+  not flash. A new stored filter must be added there and in `storedFilters.ts`.
 - Next cannot serialise `undefined` in page props; `src/lib/contentful.ts` removes it.
 - A game's address comes from its title (`titleToSlug`). Renaming a game changes its link, and two
   games whose titles give the same slug collide: the first one wins.

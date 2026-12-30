@@ -7,6 +7,7 @@ import MenuButton from '@/components/MenuButton';
 import type { HomePageProps } from '@/lib/getHomePageProps';
 import { PLATFORMS } from '@/util/constants';
 import { getFriendsOptions, getViewLists } from '@/util/gameLists';
+import { FILTERED_LIST_CLASS } from '@/util/pendingFilters';
 import { styled } from '@mui/material';
 import { useRouter } from 'next/router';
 import React, { useEffect, useMemo } from 'react';
@@ -26,6 +27,13 @@ const TopBar = styled('div')({
     display: 'flex',
     alignItems: 'center',
     marginTop: '20px',
+});
+
+const FilteredList = styled('div')({
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    width: '100%',
 });
 
 const HomePage: React.FC<HomePageProps & { viewMode: ViewMode }> = ({ games, viewMode }) => {
@@ -115,8 +123,10 @@ const HomePage: React.FC<HomePageProps & { viewMode: ViewMode }> = ({ games, vie
                         friendsCount={viewLists.friends.length}
                     />
                 </TopBar>
-                <ListCounter filteredGamePages={filteredGamePages} />
-                <GameGrid filteredGamePages={filteredGamePages} showTitle={false}/>
+                <FilteredList className={FILTERED_LIST_CLASS}>
+                    <ListCounter filteredGamePages={filteredGamePages} />
+                    <GameGrid filteredGamePages={filteredGamePages} showTitle={false}/>
+                </FilteredList>
                 <ScrollToTopButton />
             </Page>
         </Layout>
