@@ -17,7 +17,9 @@ TypeScript strict, Contentful, yarn 1. No test framework. `@/` means `src/`.
 
 1. `src/lib/contentful.ts` reads Contentful with the delivery token (published entries only), on the
    server only: `getGameSummaries`, `getGameTitles`, `getGameById`.
-2. Pages are static and regenerate at most every 60 seconds:
+2. Pages are static. `src/pages/api/revalidate.ts`, called by a Contentful webhook, rebuilds the four views
+   and the game's page after a publish. As a fallback every page has `revalidate: 60`, where the first
+   visit after a minute still gets the old copy:
    - `src/pages/[category].tsx`: `/collection`, `/wishlist`, `/games`, `/friends`, shown by
      `src/components/pages/HomePage.tsx`. Each page receives one sorted list of `GameSummary`;
      `src/util/gameLists.ts` derives the list of each view. `/` redirects to `/collection`.
@@ -42,6 +44,9 @@ TypeScript strict, Contentful, yarn 1. No test framework. `@/` means `src/`.
 - Keep the pages light: never send articles or full entries to the category pages.
 - Let Contentful errors throw in `getStaticProps`: Next then keeps the last good page. Catching them
   publishes an empty library or a false 404.
+- Contentful's delivery API lags a little behind a publish, so the webhook route waits until it serves the
+  new revision before rebuilding. Rebuilding at once could freeze the old content.
+- A new route that lists games must be added to the paths in `src/pages/api/revalidate.ts`.
 - Next cannot serialise `undefined` in page props; `src/lib/contentful.ts` removes it.
 - A game's address comes from its title (`titleToSlug`). Renaming a game changes its link, and two
   games whose titles give the same slug collide: the first one wins.

@@ -25,6 +25,7 @@ Needs Node 20 and yarn 1. Create `.env.local` in the project folder (ignored by 
 |---|---|
 | `CONTENTFUL_SPACE_ID` | The Contentful space |
 | `CONTENTFUL_ACCESS_TOKEN` | Content Delivery API token, read only |
+| `REVALIDATE_SECRET` | Long random key shared with the Contentful webhook; only needed on the live site |
 
 ```bash
 yarn install
@@ -44,8 +45,8 @@ Then open http://localhost:3000.
 
 ## Adding a game
 
-Create and publish a `gamePage` entry in Contentful. It appears on the site about a minute later,
-without a new deployment.
+Create and publish a `gamePage` entry in Contentful. A webhook tells the site, which rebuilds its lists
+and that game's page within seconds; reload once to see it.
 
 | Field | Content |
 |---|---|
@@ -58,10 +59,24 @@ without a new deployment.
 | `externalLink1`, `externalLink2`, `externalLink3` | HobbyConsolas, Metacritic, OpenCritic |
 | `friends` | Friends linked to the game |
 
+## Refreshing after a change
+
+Contentful calls `POST /api/revalidate` when a game is published, unpublished or deleted. The webhook in
+Contentful (Settings, Webhooks) needs:
+
+- URL: `https://<site>/api/revalidate`, method POST
+- Triggers: Entry, on Publish and Unpublish
+- Filter: Content Type ID equals `gamePage`
+- Secret header: `x-revalidate-secret`, with the value of `REVALIDATE_SECRET` in Vercel
+
+If a call fails, its answer is in the webhook's activity log. Without the webhook each page still
+refreshes by itself: the first visit after a minute gets the old copy and the next one the new copy. That
+is also how a replaced cover image, or the old address of a renamed game, is updated.
+
 ## How it is built
 
 Next.js 15 (Pages Router), React 19, TypeScript and MUI 6. Pages are generated from Contentful and
-refreshed at most once a minute. If Contentful fails, the last good page stays online.
+refreshed when something is published. If Contentful fails, the last good page stays online.
 
 ```
 src/pages/            routes

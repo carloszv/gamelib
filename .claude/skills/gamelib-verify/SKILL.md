@@ -23,7 +23,9 @@ Adapted from the Dev Tool skills `agents-verifier` and `agents-checklist-reviewe
 
 - Something works only when you saw it work. "Looks right" is not evidence.
 - Report a check that could not run as not run, with the reason.
-- Stop only the servers you started.
+- Stop only the servers you started. Check first whether port 3000 is taken: Carlos may be running
+  `yarn dev`. `yarn build` writes to the same `.next` folder and breaks his server, so in that case
+  build and test in a copy of the project on another port.
 
 ## Committing
 

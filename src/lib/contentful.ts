@@ -5,7 +5,7 @@ import type { Content, GameSummary } from '@/types/contentTypes';
 
 type SelectField = 'sys.id' | `fields.${string}`;
 
-const CONTENT_TYPE = 'gamePage';
+export const GAME_CONTENT_TYPE = 'gamePage';
 const PAGE_SIZE = 1000;
 const SUMMARY_FIELDS: SelectField[] = [
     'sys.id',
@@ -32,7 +32,7 @@ const getAllEntries = async (select: SelectField[]): Promise<Entry<EntrySkeleton
 
     do {
         const response = await client.getEntries({
-            content_type: CONTENT_TYPE,
+            content_type: GAME_CONTENT_TYPE,
             select,
             limit: PAGE_SIZE,
             skip: entries.length,
@@ -73,13 +73,20 @@ export const getGameTitles = async (): Promise<Pick<GameSummary, 'id' | 'title'>
     return entries.map(toSummary);
 };
 
-export const getGameById = async (id: string): Promise<Content | null> => {
+const getEntryOrNull = async (id: string): Promise<Entry<EntrySkeletonType> | null> => {
     try {
-        const { sys, fields } = await client.getEntry(id);
-        if (sys.contentType.sys.id !== CONTENT_TYPE) return null;
-        return toSerialisable({ ...(fields as unknown as Content), id: sys.id });
+        return await client.getEntry(id);
     } catch (error) {
         if (isNotFound(error)) return null;
         throw error;
     }
+};
+
+export const getPublishedRevision = async (id: string): Promise<number | null> =>
+    (await getEntryOrNull(id))?.sys.revision ?? null;
+
+export const getGameById = async (id: string): Promise<Content | null> => {
+    const entry = await getEntryOrNull(id);
+    if (!entry || entry.sys.contentType.sys.id !== GAME_CONTENT_TYPE) return null;
+    return toSerialisable({ ...(entry.fields as unknown as Content), id: entry.sys.id });
 };
